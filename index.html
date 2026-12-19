@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Keerthana's 52 weeks</title>
+<meta name="claude:search" content="A personal 52-week calisthenics workout app made for Keerthana. Each week unlocks after the last is finished. Tap a session to follow it exercise by exercise with a line-drawn diagram, set buttons and a rest timer. It tracks sessions, weeks and benchmark results automatically. Coral, cream and plum editorial look with Today, Plan and Progress tabs.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Playfair+Display:ital,wght@0,700;0,900;1,500;1,700&display=swap" rel="stylesheet">
+<style>
+/* layout idea: phone-width app column, coral header cards on cream, bottom tab bar, big tap targets */
+:root{--cream:#FFF5EC;--coral:#F28B72;--blush:#FBD9CC;--ink:#2A1630;--brick:#C84B2F;--gold:#F5A623;--muted:#7A6272;--line:rgba(42,22,48,.14);--serif:"Playfair Display",Georgia,serif;--sans:"Nunito",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%}
+body{background:var(--blush);color:var(--ink);font:400 16px/1.5 var(--sans);color-scheme:light;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--serif);line-height:1.08;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{max-width:480px;margin:0 auto;min-height:100vh;background:var(--cream);position:relative;padding-bottom:calc(92px + env(safe-area-inset-bottom));box-shadow:0 0 60px rgba(42,22,48,.15)}
+.pad{padding:0 20px}
+.eyebrow{font:800 11px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase}
+.top{padding:calc(24px + env(safe-area-inset-top)) 20px 8px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.top h1{font-size:44px;font-weight:900}
+.top .eyebrow{color:var(--brick);margin-top:6px}
+.ring{position:relative;width:68px;height:68px;flex:none}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font:900 15px var(--sans)}
+.tagrow{display:flex;gap:8px;flex-wrap:wrap;margin:8px 20px 0}
+.tg{font:800 11px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;border:2px solid var(--ink);border-radius:99px;padding:6px 10px}
+.tg.g{background:var(--gold)}.tg.d{background:var(--ink);color:var(--cream)}
+.hero{margin:16px 20px 0;background:var(--coral);border-radius:28px;padding:24px;position:relative;overflow:hidden}
+.hero h2{font-size:34px;font-weight:900;margin:8px 0 4px}
+.hero p{font-weight:700;max-width:18em}
+.hero .ghost{position:absolute;right:-6px;bottom:-26px;font:900 120px/1 var(--serif);color:rgba(255,245,236,.28);pointer-events:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--ink);color:var(--cream);border:0;border-radius:99px;padding:16px 28px;font-weight:900;font-size:17px;min-height:52px;margin-top:20px;transition:transform .15s,box-shadow .15s;position:relative}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(42,22,48,.3)}
+.btn.out{background:transparent;color:var(--ink);border:2px solid var(--ink);margin-top:0}
+.btn.cr{background:var(--cream);color:var(--ink)}
+.btn.w{width:100%}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.intro{margin:16px 20px 0;background:#fff;border:1px solid var(--line);border-radius:24px;padding:20px}
+.intro h3{font-size:22px;margin:6px 0}
+.intro p{font-size:15px;color:var(--muted)}
+.sl{margin:24px 20px 0;display:grid;gap:10px}
+.sl h3{font-size:22px;margin-bottom:2px}
+.sr{display:grid;grid-template-columns:44px 1fr auto;gap:14px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:20px;padding:14px 16px;text-align:left;width:100%;transition:transform .15s,box-shadow .15s}
+.sr:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(42,22,48,.1)}
+.sr .n{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--blush);font:900 18px var(--serif)}
+.sr.dn .n{background:var(--ink);color:var(--cream)}
+.sr.nx{border:2px solid var(--ink)}
+.sr b{display:block;font-weight:800;line-height:1.2}
+.sr small{color:var(--muted);font-size:13px;font-weight:600}
+.sr .st{font:800 12px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--brick)}
+.sr.dn .st{color:var(--muted)}
+.tip{margin:16px 20px 0;border-left:6px solid var(--gold);background:#fff;border-radius:0 18px 18px 0;padding:14px 18px;font-weight:700;font-size:14px}
+.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(480px,100%);display:grid;grid-template-columns:repeat(3,1fr);background:rgba(255,245,236,.9);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom));z-index:20}
+.tabs button{background:none;border:0;border-radius:18px;padding:10px 4px;font:800 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:grid;gap:4px;justify-items:center}
+.tabs button[aria-current=page]{background:var(--ink);color:var(--cream)}
+.tabs svg{width:22px;height:22px}
+</style>
+<style>
+.sess-head{padding:calc(20px + env(safe-area-inset-top)) 20px 0}
+.back{background:none;border:0;font-weight:800;padding:8px 0;color:var(--brick);min-height:44px}
+.xl{display:grid;grid-template-columns:76px 1fr;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.xl .fg{background:#fff;border-radius:14px;padding:2px}
+.xl b{font-weight:800;display:block;line-height:1.2}
+.xl span{font-size:13px;color:var(--muted);font-weight:700}
+.pbar{height:8px;border-radius:99px;background:var(--blush);overflow:hidden;margin:0 20px}
+.pbar i{display:block;height:100%;background:var(--ink);border-radius:99px;transition:width .3s}
+.pl{display:flex;justify-content:space-between;align-items:center;padding:calc(14px + env(safe-area-inset-top)) 12px 12px 20px}
+.pl .x{background:#fff;border:1px solid var(--line);border-radius:50%;width:44px;height:44px;font-weight:900;font-size:18px}
+.stage{margin:16px 20px 0;background:var(--blush);border-radius:28px;padding:12px;position:relative}
+.stage .fg{background:var(--cream);border-radius:20px;padding:8px}
+.stage .tag{position:absolute;top:-10px;left:16px;background:var(--gold);border:2px solid var(--ink);border-radius:99px;padding:4px 12px;font:800 11px var(--sans);letter-spacing:.08em;text-transform:uppercase}
+.pn{padding:20px 20px 0}
+.pn h2{font-size:36px;font-weight:900}
+.rx{display:inline-block;margin-top:10px;background:var(--ink);color:var(--cream);border-radius:99px;padding:6px 16px;font-weight:900}
+.cue{margin-top:12px;color:var(--muted);font-weight:600;max-width:30em}
+.sets{display:flex;flex-wrap:wrap;gap:10px;padding:20px}
+.setb{min-width:72px;height:60px;border-radius:20px;border:2px solid var(--ink);background:#fff;font:900 16px var(--sans);transition:transform .12s,background .12s}
+.setb small{display:block;font:800 10px var(--sans);letter-spacing:.1em;text-transform:uppercase;opacity:.7}
+.setb:active{transform:scale(.94)}
+.setb.on{background:var(--ink);color:var(--cream)}
+.nav2{display:flex;gap:10px;padding:0 20px}
+.nav2 .btn{margin-top:0;flex:1}
+.rest{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));width:min(448px,calc(100% - 32px));background:var(--ink);color:var(--cream);border-radius:28px;padding:16px 20px;z-index:30;display:grid;grid-template-columns:1fr auto;gap:8px 16px;align-items:center;box-shadow:0 20px 50px rgba(42,22,48,.4);animation:up .3s cubic-bezier(.16,1,.3,1)}
+@keyframes up{from{transform:translate(-50%,40px);opacity:0}}
+.rest .tm{font:900 40px/1 var(--serif);font-variant-numeric:tabular-nums}
+.rest .eyebrow{color:var(--gold)}
+.rest .bt{display:flex;gap:8px}
+.rest .bt button{background:rgba(255,245,236,.14);border:0;border-radius:99px;padding:10px 16px;font-weight:800;color:var(--cream);min-height:44px}
+.rest .rb{grid-column:1/-1;height:6px;border-radius:99px;background:rgba(255,245,236,.2);overflow:hidden}
+.rest .rb i{display:block;height:100%;background:var(--gold);transition:width 1s linear}
+.done-wrap{padding:calc(60px + env(safe-area-inset-top)) 28px 0;text-align:center}
+.pop{width:132px;height:132px;border-radius:50%;background:var(--coral);margin:0 auto 24px;display:grid;place-items:center;animation:pop .6s cubic-bezier(.34,1.56,.64,1)}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+.done-wrap h1{font-size:48px;font-weight:900}
+.done-wrap p{margin:12px auto 0;max-width:22em;font-weight:600;color:var(--muted)}
+.bench{margin:16px 20px 0;display:grid;gap:12px}
+.bench label{display:grid;gap:6px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:14px 16px;font-weight:800}
+.bench label span{font-size:12px;color:var(--brick);letter-spacing:.1em;text-transform:uppercase}
+.bench label em{font-style:normal;font-weight:600;color:var(--muted);font-size:14px}
+.bench input,.bin{border:2px solid var(--line);border-radius:14px;padding:12px 14px;font:700 17px var(--sans);background:var(--cream);color:var(--ink);width:100%;min-height:48px}
+.bench input:focus,.bin:focus{outline:3px solid var(--ink);outline-offset:1px}
+</style>
+<style>
+.pw{margin:16px 20px 0}
+.ph{font:italic 700 24px var(--serif);margin:28px 20px 4px}
+.ph small{display:block;font:700 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:2px}
+.wk{display:grid;grid-template-columns:48px 1fr auto;gap:14px;align-items:center;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px 16px;margin-top:8px}
+.wk .n{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font:900 18px var(--serif);background:var(--blush)}
+.wk.dn .n{background:var(--ink);color:var(--cream)}
+.wk.cur{border:2px solid var(--ink)}.wk.cur .n{background:var(--coral)}
+.wk.lk{opacity:.5;pointer-events:none}
+.wk b{font-weight:800;display:block;line-height:1.2}
+.wk small{font-size:13px;color:var(--muted);font-weight:600}
+.wk .st{font:800 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--brick)}
+.stats{margin:16px 20px 0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{border-radius:24px;padding:18px;background:#fff;border:1px solid var(--line)}
+.stat b{display:block;font:900 44px/1 var(--serif)}
+.stat span{font-weight:700;font-size:13px;color:var(--muted)}
+.stat.c{background:var(--coral);border:0}.stat.c span{color:var(--ink)}
+.stat.i{background:var(--ink);color:var(--cream);border:0}.stat.i span{color:var(--blush)}
+.stat.gd{background:var(--gold);border:0}.stat.gd span{color:var(--ink)}
+.pb{margin:12px 20px 0;display:grid;gap:12px}
+.pb div{font-weight:800;font-size:14px}
+.pb .bar{height:12px;border-radius:99px;background:var(--blush);margin-top:6px;overflow:hidden}
+.pb .bar i{display:block;height:100%;border-radius:99px;transition:width .4s}
+.bh{margin:12px 20px 0;display:grid;gap:10px}
+.bh div{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 16px;font-size:14px;font-weight:700}
+.bh div b{font:italic 700 18px var(--serif);display:block;margin-bottom:4px}
+.set{margin:12px 20px 0;background:#fff;border:1px solid var(--line);border-radius:24px;padding:18px;display:grid;gap:10px}
+.set p{font-size:14px;color:var(--muted);font-weight:600}
+.row2{display:flex;gap:10px}
+.row2 .btn{margin-top:0;padding:12px 20px;min-height:48px;font-size:15px}
+</style>
+<div id="app"></div>
+
+<script>
+(function(){
+/* ---------- figures: side-view line figures, 200x120 ---------- */
+var P={
+push_incline:{t:[[[22,106],[72,80],[120,52]]],l:[[[120,54],[138,78]]],h:[132,43],pr:'M128 78H184M136 78V110M178 78V110'},
+push_full:{t:[[[22,106],[76,92],[128,76]]],l:[[[128,76],[128,107]]],h:[141,69]},
+push_knee:{t:[[[62,106],[96,90],[128,76]]],l:[[[62,106],[28,100]],[[128,76],[128,107]]],h:[141,69]},
+push_pike:{t:[[[24,108],[66,46],[112,80]]],l:[[[112,80],[122,108]]],h:[128,90]},
+dip:{t:[[[108,42],[100,80]]],l:[[[100,80],[92,100],[62,98]],[[110,74],[108,42]]],h:[112,28],pr:'M78 74H140M84 74V110M134 74V110'},
+squat:{t:[[[78,86],[94,52]]],l:[[[88,108],[116,84],[78,86]],[[94,52],[124,56]]],h:[100,40]},
+split:{t:[[[84,78],[84,34]]],l:[[[126,108],[128,80],[84,78]],[[84,38],[102,54]]],b:[[[84,78],[60,104],[34,100]]],h:[84,22]},
+bulgarian:{t:[[[84,78],[84,34]]],l:[[[126,108],[128,80],[84,78]],[[84,38],[102,54]]],b:[[[84,78],[58,84],[34,72]]],h:[84,22],pr:'M12 76H46M18 76V110M40 76V110'},
+bridge:{t:[[[40,102],[96,74]]],l:[[[96,74],[132,78],[138,108]],[[44,102],[80,106]]],h:[28,102]},
+bridge1:{t:[[[40,102],[96,74]]],l:[[[96,74],[132,78],[138,108]],[[44,102],[80,106]]],b:[[[96,74],[162,56]]],h:[28,102]},
+plank:{t:[[[20,106],[66,96],[112,88]]],l:[[[112,88],[112,106],[138,106]]],h:[125,82]},
+sideplank:{t:[[[24,106],[68,90],[110,72]]],l:[[[110,72],[112,106]]],b:[[[110,72],[108,40]]],h:[122,62]},
+deadbug:{t:[[[50,104],[100,104]]],l:[[[100,104],[100,66],[130,66]],[[52,104],[52,62]]],b:[[[100,104],[160,106]],[[52,104],[12,92]]],h:[38,100]},
+birddog:{t:[[[62,74],[120,70]]],l:[[[62,74],[62,106]],[[120,70],[120,106]]],b:[[[62,74],[20,70]],[[120,70],[168,66]]],h:[134,66]},
+row:{t:[[[22,104],[70,96],[112,86]]],l:[[[112,86],[124,60]]],h:[128,84],pr:'M118 60H182M142 60V110M176 60V110'},
+row_easy:{t:[[[56,106],[88,92],[118,74]]],l:[[[118,74],[130,50]]],h:[134,72],pr:'M122 50H184M148 50V110M180 50V110'},
+hang:{t:[[[100,44],[100,84]]],l:[[[84,16],[100,44]],[[116,16],[100,44]],[[100,84],[95,106]],[[100,84],[105,106]]],h:[100,31],pr:'M54 14H146'},
+pullup:{t:[[[100,26],[100,64]]],l:[[[86,14],[78,32],[100,28]],[[114,14],[122,32],[100,28]],[[100,64],[96,96]],[[100,64],[104,96]]],h:[100,10],pr:'M54 14H146'},
+kneeraise:{t:[[[100,40],[100,76]]],l:[[[100,14],[100,40]],[[100,76],[128,70],[126,94]]],h:[108,30],pr:'M64 14H136'},
+hollow:{t:[[[62,90],[100,104]]],l:[[[100,104],[160,88]],[[62,90],[24,78]]],h:[52,92]},
+lsit:{t:[[[96,74],[96,102]]],l:[[[96,108],[96,74]],[[96,102],[152,100]]],h:[96,62],pr:'M82 108H110'},
+lsit_tuck:{t:[[[96,74],[96,102]]],l:[[[96,108],[96,74]],[[96,102],[124,90],[110,102]]],h:[96,62],pr:'M82 108H110'},
+handstand:{t:[[[96,78],[96,46],[110,12]]],l:[[[96,108],[96,78]]],h:[108,90],pr:'M118 4V110'},
+pistol:{t:[[[72,88],[84,54]]],l:[[[80,108],[110,84],[72,88]],[[84,56],[124,56]],[[72,88],[138,72]]],h:[90,42]},
+pistolbox:{t:[[[72,88],[84,54]]],l:[[[80,108],[110,84],[72,88]],[[84,56],[124,56]],[[72,88],[138,72]]],h:[90,42],pr:'M28 96H66M32 96V110M62 96V110'},
+rdl1:{t:[[[90,60],[142,54]]],l:[[[90,108],[90,84],[90,60]],[[142,54],[142,86]]],b:[[[90,60],[36,54]]],h:[154,50]},
+nordic:{t:[[[60,106],[92,98],[124,90]]],l:[[[60,106],[30,106]],[[124,90],[142,108]]],h:[137,86]},
+wallsit:{t:[[[44,70],[44,32]]],l:[[[44,70],[84,70],[84,108]],[[44,40],[78,66]]],h:[44,20],pr:'M32 6V110'},
+calf:{t:[[[98,70],[98,34]]],l:[[[100,106],[98,70]],[[98,38],[108,62]]],h:[98,22]},
+child:{t:[[[62,94],[112,100]]],l:[[[112,100],[150,106]],[[62,94],[88,108]]],h:[121,94]}
+};
+function pl(a){return 'M'+a.map(function(p){return p.join(' ')}).join('L')}
+function fig(k){var p=P[k]||P.squat,s='<svg viewBox="0 0 200 120" role="img" aria-label="'+k.replace(/_/g,' ')+' diagram" style="display:block;width:100%;height:auto"><path d="M6 110H194" stroke="#C84B2F" stroke-opacity=".35" stroke-width="2" stroke-dasharray="2 6" stroke-linecap="round" fill="none"/>';
+if(p.pr)s+='<path d="'+p.pr+'" fill="none" stroke="#C84B2F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>';
+(p.b||[]).forEach(function(a){s+='<path d="'+pl(a)+'" fill="none" stroke="#B88BA5" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>'});
+(p.l||[]).forEach(function(a){s+='<path d="'+pl(a)+'" fill="none" stroke="#2A1630" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>'});
+(p.t||[]).forEach(function(a){s+='<path d="'+pl(a)+'" fill="none" stroke="#2A1630" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>'});
+return s+'<circle cx="'+p.h[0]+'" cy="'+p.h[1]+'" r="8" fill="#F28B72" stroke="#2A1630" stroke-width="3"/></svg>'}
+
+/* ---------- program data ---------- */
+var PH=[
+{n:1,name:'Foundation',wk:'Weeks 1–12',goal:'Learn the patterns. Build the habit.',txt:'Three full-body days a week. You are teaching your body to push, pull, squat and brace with clean form. Weeks 1–4 use 2 sets per move, then 3.',
+S:[{t:'Session A',d:'Push · squat · pull · core',e:[['push_incline','Incline push-up','3 × 8–12','Hands on a table. Body is one straight line, elbows about 45° from ribs.'],['squat','Box squat','3 × 10–15','Sit back to a chair, stand up with weight through the whole foot.'],['row_easy','Steep inverted row','3 × 6–10','Under a sturdy table or low bar. Pull your chest to the edge, squeeze shoulder blades.'],['bridge','Glute bridge','3 × 12–15','Squeeze 2 seconds at the top. Ribs down, no arching.'],['deadbug','Dead bug','3 × 8 a side','Lower back stays glued to the floor.'],['plank','Forearm plank','3 × 20–40 s','Squeeze glutes and quads. Breathe.']]},
+{t:'Session B',d:'Lunge · push · hinge · pull',e:[['split','Supported split squat','3 × 8–10 a side','Hold a chair for balance. Drop the back knee straight down.'],['push_knee','Knee push-up','3 × 6–10','Count 3 seconds down. This is the bridge to full push-ups.'],['rdl1','Single-leg hip hinge','3 × 8 a side','Hand on a wall. Hips back, long spine, soft knee.'],['row_easy','Table row','3 × 10–12','Slow, with a pause at the top.'],['birddog','Bird dog','3 × 8 a side','Hold 3 seconds at full reach. Keep hips level.'],['hang','Dead hang','3 × 10–20 s','Shoulders away from ears. Builds grip for pull-ups.']]}]},
+{n:2,name:'Build',wk:'Weeks 13–26',goal:'Add volume. Earn the full push-up.',txt:'Four days: upper, lower, upper, lower. Push-ups go from knees to the floor, rows get flatter, and you start negatives to earn your first pull-up. Weeks 13–16 keep 3 sets, then 4 on the main moves.',
+S:[{t:'Upper 1',d:'Push focus',e:[['push_full','Push-up','4 × 6–12','Full range, chest near the floor. Drop to knees for the last reps if form slips.'],['push_pike','Pike push-up','3 × 6–10','Hips high, head moves toward the floor between hands.'],['dip','Bench or bar dip','3 × 8–12','Hands on a bench, feet forward. Shoulders away from ears.'],['row','Flat inverted row','4 × 8–12','Body straight, bar at lower chest.'],['pullup','Pull-up negative','3 × 3–5','Jump to the top, lower for 5 seconds.'],['hollow','Hollow hold','3 × 15–30 s','Low back flat. Bend knees if it arches.']]},
+{t:'Lower 1',d:'Quads and core',e:[['bulgarian','Bulgarian split squat','4 × 8–10 a side','Back foot on a chair. Front shin stays tall.'],['squat','Tempo squat','3 × 12–15','3 seconds down, no pause, drive up.'],['wallsit','Wall sit','3 × 30–45 s','Thighs parallel to the floor.'],['calf','Calf raise','3 × 15–20','Pause at the top, slow lowering.'],['kneeraise','Hanging knee raise','3 × 6–10','Or lying leg raise. No swinging.']]},
+{t:'Upper 2',d:'Pull focus',e:[['pullup','Assisted pull-up or negative','4 × 3–6','Use a band, feet on a chair, or slow negatives.'],['row','Feet-elevated row','4 × 6–10','Feet on a chair makes it harder.'],['push_full','Tempo push-up','3 × 8–12','3 seconds down, 1 second pause.'],['hang','Scapular pull','3 × 8','Hang, then pull shoulder blades down without bending elbows.'],['sideplank','Side plank','3 × 20–40 s a side','Hips high and stacked.']]},
+{t:'Lower 2',d:'Glutes and hamstrings',e:[['bridge1','Single-leg bridge','4 × 10–12 a side','Hips level. Push through the heel.'],['rdl1','Single-leg RDL','3 × 8–10 a side','Back leg long, hips square.'],['nordic','Nordic negative','3 × 3–5','Anchor your feet under a sofa. Lower as slowly as you can, catch with hands.'],['split','Reverse lunge','3 × 10 a side','Step back, drop the knee, stand tall.'],['plank','Plank','3 × 45–60 s','Add shoulder taps when it is easy.']]}]},
+{n:3,name:'Sculpt',wk:'Weeks 27–39',goal:'Five days. Shape and skill.',txt:'Push, pull, legs, core and skills, plus a full-body flow. Definition starts to show in shoulders, back, glutes and core. Your first strict pull-up arrives here.',
+S:[{t:'Push',d:'Chest, shoulders, triceps',e:[['push_full','Push-up variations','4 × 8–15','Rotate: standard, diamond, wide, decline.'],['dip','Parallel bar dip','4 × 6–10','Two sturdy chairs or park bars. Lean slightly forward.'],['push_pike','Feet-elevated pike','4 × 5–8','Feet on a chair. Moves you toward the handstand push-up.'],['handstand','Wall handstand hold','4 × 15–30 s','Belly to the wall, walk feet up.']]},
+{t:'Pull',d:'Back, biceps, grip',e:[['pullup','Pull-up','5 × 2–5','Strict. Negatives or a band for reps you cannot do.'],['pullup','Chin-up','3 × 3–6','Palms toward you. Slightly easier.'],['row','Feet-elevated row','3 × 10–12','Pause at the chest.'],['hang','Scapular pull','3 × 8','Controlled, no kipping.'],['kneeraise','Hanging knee raise','3 × 8–12','Slow, curl pelvis up.']]},
+{t:'Legs',d:'Single-leg strength',e:[['pistolbox','Box pistol squat','4 × 4–6 a side','Sit to a box on one leg, stand up. Lower the box over weeks.'],['bulgarian','Bulgarian split squat','4 × 8–12 a side','1 second pause at the bottom.'],['rdl1','Single-leg RDL','4 × 8–10 a side','Slow, 3 seconds down.'],['nordic','Nordic negative','3 × 5','Longer lowering each week.'],['squat','Jump squat','3 × 10','Land softly. Skip on bad-knee days.'],['calf','Single-leg calf raise','3 × 12–15','Slow and full range.']]},
+{t:'Core + skill',d:'Skill day',e:[['lsit_tuck','L-sit tuck','5 × 10–20 s','Hands on the floor or two books, knees tucked, lift hips.'],['hollow','Hollow rock','3 × 12–20','Keep the hollow shape, rock gently.'],['kneeraise','Hanging leg raise','3 × 8','Straighten legs as strength allows.'],['sideplank','Side plank with lift','3 × 10 a side','Raise the hips, then lower.'],['handstand','Wall handstand','5 × 20–30 s','Quality over time.']]},
+{t:'Flow',d:'Full-body circuit',flow:4,e:[['push_full','Push-up','','Steady pace.'],['squat','Squat','','Fast up, controlled down.'],['row','Inverted row','','Or pull-up negatives.'],['split','Reverse lunge','','Alternate legs.'],['plank','Mountain climber','','From push-up position.']]}]},
+{n:4,name:'Refine',wk:'Weeks 40–52',goal:'Skills, polish, and the finish line.',txt:'Same five-day shape, with higher quality and skill work. Weeks 49–51 are a peak: your best sessions of the year, with full rest between sets. Week 52 is test week.',
+S:[{t:'Push + skill',d:'Strength and handstand',e:[['handstand','Wall handstand','5 × 20–45 s','Stack wrists, shoulders, hips. Squeeze everything.'],['push_full','Archer push-up','4 × 5–8 a side','One arm bends, the other stays straight.'],['dip','Slow dip','4 × 8–12','3 seconds down. Add a backpack when easy.'],['push_pike','Deficit pike push-up','4 × 6–10','Hands on books for extra depth.']]},
+{t:'Pull + skill',d:'Pull-up volume',e:[['pullup','Pull-up','5 × 4–8','Slow lowering, full hang each rep.'],['pullup','Chin-up','3 × max minus 1','Stop one rep short of failure.'],['row','Feet-elevated row','4 × 10–12','Backpack on for load.'],['hang','Long hang','3 × 40–60 s','Grip and shoulder health.'],['kneeraise','Hanging leg raise','3 × 10–12','Toes to bar when ready.']]},
+{t:'Legs',d:'Pistols and posterior chain',e:[['pistol','Pistol squat','4 × 3–6 a side','Box, band or free. Lower the box each week.'],['rdl1','Single-leg RDL','4 × 8–12 a side','Hold a backpack or books.'],['nordic','Nordic curl','4 × 4–6','Lower slowly, push back up with hands as needed.'],['split','Jump lunge','3 × 8 a side','Soft landings.'],['calf','Single-leg calf raise','3 × 15–20','Pause at the top.']]},
+{t:'Core + skill',d:'L-sit progress',e:[['lsit','L-sit','6 × 10–20 s','Tuck, then one leg, then both. Hands on parallettes or books.'],['hollow','Hollow hold','3 × 30–60 s','Slow breathing.'],['sideplank','Side plank','3 × 40 s a side','Top leg lifts for a challenge.'],['handstand','Handstand shoulder taps','3 × 10','Wall-supported, slow.']]},
+{t:'Flow',d:'Full-body circuit',flow:5,e:[['push_full','Push-up','','Steady pace, full range.'],['pistolbox','Box pistol','','Alternate legs.'],['pullup','Pull-up','','Or negatives.'],['hollow','Hollow rock','','Controlled.'],['squat','Jump squat','','Soft landings.']]}]}
+];
+var BT={1:['Max incline push-ups, hands on table','Dead hang, seconds','Bodyweight squats in 60 s','Forearm plank, seconds'],
+13:['Incline or knee push-ups, max','Dead hang, seconds','Bodyweight squats in 60 s','Forearm plank, seconds'],
+26:['Full push-ups, max','Dead hang, seconds','Split squats a side, with pause','Hollow hold, seconds'],
+39:['Full push-ups, max','Strict pull-ups, max','Box pistols a side, max','L-sit tuck hold, seconds'],
+52:['Full push-ups, max','Strict pull-ups, max','Box pistols a side, max','L-sit hold, seconds']};
+var BK=['push','pull','legs','core'],BL=['Push','Pull','Legs','Core'];
+var DL={};for(var q=4;q<=48;q+=4)DL[q]=1;
+function phaseIdx(w){return w<=12?0:w<=26?1:w<=39?2:3}
+function weekTip(w){if(DL[w])return 'Deload week. Half the sets, easy effort. Your body builds back stronger.';if(w<=4)return 'Learning weeks. Two sets per move. Focus on clean form, not on how hard it feels.';if(w>=49&&w<=51)return 'Peak weeks. Take full rest between sets. These are your best sessions of the year.';if(BT[w])return 'Benchmark week. Do the test first, fresh and warmed up. Then train as normal.';return ''}
+
+/* ---------- build sessions ---------- */
+function sessionsFor(w){var pi=phaseIdx(w),ph=PH[pi],idx,out=[];
+if(BT[w])out.push({kind:'bench',title:w===52?'Final benchmark':'Benchmark test',desc:w===1?'Your starting numbers':'Check how far you have come',ex:[],min:10});
+if(w===52)idx=[4];else if(pi===0)idx=(w%2===1)?[0,1,0]:[1,0,1];else if(pi===1)idx=[0,1,2,3];else idx=[0,1,2,3,4];
+idx.forEach(function(k){var s=ph.S[k];out.push({kind:'train',title:s.t,desc:s.d,ex:s.e,flow:s.flow||0,pi:pi,min:0})});
+out.forEach(function(s){if(s.kind==='train'){s.steps=stepsFor(w,s);var n=0;s.steps.forEach(function(x){n+=x.sets*(x.work?1:1.5)});s.min=Math.round(8+n+(s.steps.length*0.3))}});
+return out}
+var HEAVY={pullup:1,pistol:1,pistolbox:1,handstand:1,dip:1,nordic:1,lsit:1,lsit_tuck:1};
+function stepsFor(w,s){var steps=[];
+if(s.flow){var R=DL[w]?Math.ceil(s.flow/2):s.flow;
+for(var r=1;r<=R;r++)s.ex.forEach(function(e,j){steps.push({pose:e[0],name:e[1],rx:'40 s on · 20 s off',cue:e[3],sets:1,work:40,rest:20,tag:'Round '+r+' of '+R,last:(r===R&&j===s.ex.length-1)})});
+return steps}
+s.ex.forEach(function(e){var m=e[2].split(' × '),base=parseInt(m[0],10),n=base;
+if(w<=4)n=Math.min(n,2);else if(w>=13&&w<=16)n=Math.min(n,3);
+if(DL[w])n=Math.max(1,Math.round(n/2));
+steps.push({pose:e[0],name:e[1],rx:m[1],cue:e[3],sets:n,rest:HEAVY[e[0]]?120:75,tag:DL[w]?'Deload':''})});
+return steps}
+function curWeek(){for(var w=1;w<=52;w++){var ss=sessionsFor(w);for(var i=0;i<ss.length;i++)if(!S.done[w+'-'+i])return w}return 53}
+function weekCount(w){var n=sessionsFor(w).length,d=0;for(var i=0;i<n;i++)if(S.done[w+'-'+i])d++;return[d,n]}
+
+/* ---------- state ---------- */
+var KEY='keerthana52-app-v1',S={done:{},bench:{},live:null};
+try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);S.done=o.done||{};S.bench=o.bench||{};S.live=o.live||null}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+var U={tab:'today',view:null,sess:null,scr:'tabs',step:0,confirm:''};
+var T=null,timer=null;
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function mmss(n){return Math.floor(n/60)+':'+('0'+(n%60)).slice(-2)}
+var app=document.getElementById('app');
+
+/* ---------- views ---------- */
+var IC={today:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg>',plan:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>',progress:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>'};
+function tabbar(){return '<nav class="tabs" aria-label="Main">'+[['today','Today'],['plan','Plan'],['progress','Progress']].map(function(t){return '<button type="button" data-act="tab" data-v="'+t[0]+'"'+(U.tab===t[0]?' aria-current="page"':'')+'>'+IC[t[0]]+t[1]+'</button>'}).join('')+'</nav>'}
+function ring(d,n){var c=2*Math.PI*28,f=n?d/n:0;return '<div class="ring"><svg viewBox="0 0 68 68"><circle cx="34" cy="34" r="28" fill="none" stroke="#FBD9CC" stroke-width="8"/><circle cx="34" cy="34" r="28" fill="none" stroke="#2A1630" stroke-width="8" stroke-linecap="round" stroke-dasharray="'+c.toFixed(1)+'" stroke-dashoffset="'+(c*(1-f)).toFixed(1)+'"/></svg><b>'+d+'/'+n+'</b></div>'}
+
+function vToday(){var cw=curWeek(),w=U.view||Math.min(cw,52),pi=phaseIdx(w),ph=PH[pi],ss=sessionsFor(w),wc=weekCount(w),h='';
+if(cw===53&&!U.view){return '<div class="done-wrap"><div class="pop"><svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#2A1630" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h1>You did the year, Keerthana.</h1><p>All 52 weeks are done. Look back at your benchmark numbers on the Progress tab, then pick your next chapter.</p></div>'}
+var next=-1;for(var i=0;i<ss.length;i++)if(!S.done[w+'-'+i]){next=i;break}
+var live=S.live&&S.live.w===w?S.live:null;
+h+='<div class="top"><div><h1>Week '+w+'</h1><div class="eyebrow">Keerthana · Phase '+ph.n+' · '+ph.name+'</div></div>'+ring(wc[0],wc[1])+'</div>';
+var tg='';if(DL[w])tg+='<span class="tg d">Deload</span>';if(BT[w])tg+='<span class="tg g">Benchmark</span>';if(w>=49&&w<=51)tg+='<span class="tg g">Peak</span>';if(w<cw)tg+='<span class="tg">Review</span>';
+if(tg)h+='<div class="tagrow">'+tg+'</div>';
+var first={1:1,13:1,27:1,40:1};
+if(w===1&&!Object.keys(S.done).length)h+='<div class="intro"><div class="eyebrow" style="color:var(--brick)">Made for Keerthana</div><h3>Hi Keerthana. 52 weeks, one session at a time.</h3><p>Four phases take you from solid foundations to your first strict pull-up and beyond. Every session is guided move by move.</p></div>';
+if(first[w])h+='<div class="intro"><div class="eyebrow" style="color:var(--brick)">New phase</div><h3>'+esc(ph.goal)+'</h3><p>'+esc(ph.txt)+'</p></div>';
+if(next>=0){var s=ss[next];h+='<div class="hero"><div class="ghost">'+(next+1)+'</div><div class="eyebrow">'+(live&&live.i===next?'In progress':'Up next')+'</div><h2>'+esc(s.title)+'</h2><p>'+esc(s.desc)+' · about '+s.min+' min</p><button class="btn" type="button" data-act="open" data-i="'+next+'">'+(live&&live.i===next?'Resume workout':'Start workout')+'</button></div>'}
+else{var nw=w+1;h+='<div class="hero"><div class="ghost">'+w+'</div><div class="eyebrow">Week complete</div><h2>Week '+w+' done.</h2><p>'+(w<52?'Week '+nw+' is ready.':'That is the whole year.')+'</p>'+(w<52&&(U.view?true:true)?'<button class="btn" type="button" data-act="week" data-v="'+nw+'">Open week '+nw+'</button>':'')+'</div>'}
+var tip=weekTip(w);if(tip)h+='<div class="tip">'+tip+'</div>';
+h+='<div class="sl"><h3>This week</h3>';
+ss.forEach(function(s,i){var dn=S.done[w+'-'+i],nx=i===next;h+='<button type="button" class="sr'+(dn?' dn':'')+(nx?' nx':'')+'" data-act="open" data-i="'+i+'"><span class="n">'+(dn?'✓':(i+1))+'</span><span><b>'+esc(s.title)+'</b><small>'+esc(s.desc)+' · '+s.min+' min</small></span><span class="st">'+(dn?'Done':nx?'Next':'Open')+'</span></button>'});
+h+='</div>';
+if(U.view&&U.view!==cw&&cw<=52)h+='<div class="sl"><button class="btn out w" type="button" data-act="week" data-v="0">Back to week '+cw+'</button></div>';
+return h}
+
+function vSession(){var w=U.view||curWeek(),ss=sessionsFor(w),s=ss[U.sess],h='<div class="sess-head"><button class="back" type="button" data-act="home">‹ Week '+w+'</button></div>';
+if(s.kind==='bench')return h+vBench(w,s);
+var dn=S.done[w+'-'+U.sess],live=S.live&&S.live.w===w&&S.live.i===U.sess;
+h+='<div class="pad"><div class="eyebrow" style="color:var(--brick)">'+(dn?'Completed':'Session '+(U.sess+1))+'</div><h1 style="font-size:40px;font-weight:900;margin:6px 0">'+esc(s.title)+'</h1><p style="color:var(--muted);font-weight:700">'+esc(s.desc)+' · about '+s.min+' min</p>';
+h+='<p style="margin-top:16px;font-size:14px;font-weight:700">Warm up first: 2 minutes marching, then one round of bird dog, dead bug, bridge and squat.</p>';
+if(s.flow)h+='<p style="margin-top:8px;font-size:14px;color:var(--muted);font-weight:600">'+s.steps.length/s.ex.length+' rounds of '+s.ex.length+' moves. 40 seconds on, 20 seconds off. The timer runs it for you.</p>';
+var seen={};h+='<div style="margin-top:16px">';
+s.steps.forEach(function(x){if(seen[x.name])return;seen[x.name]=1;h+='<div class="xl"><div class="fg">'+fig(x.pose)+'</div><div><b>'+esc(x.name)+'</b><span>'+(s.flow?'40 s':x.sets+' × '+esc(x.rx))+'</span></div></div>'});
+h+='</div><button class="btn w" type="button" data-act="start">'+(live?'Resume workout':dn?'Do it again':'Start workout')+'</button></div>';return h}
+
+function vBench(w,s){var b=S.bench[w]||{},h='<div class="pad"><div class="eyebrow" style="color:var(--brick)">Week '+w+' check-in</div><h1 style="font-size:40px;font-weight:900;margin:6px 0">'+esc(s.title)+'</h1><p style="color:var(--muted);font-weight:700">Warm up well, then give each test one honest try. Write down the number. Leave a box empty to skip it.</p></div><div class="bench">';
+BK.forEach(function(k,i){h+='<label for="b-'+k+'"><span>'+BL[i]+'</span><em>'+esc(BT[w][i])+'</em><input id="b-'+k+'" data-k="'+k+'" inputmode="numeric" autocomplete="off" value="'+esc(b[k])+'" placeholder="Your number"></label>'});
+h+='</div><div class="pad"><button class="btn w" type="button" data-act="benchsave">Save and finish</button></div>';return h}
+
+function vPlay(){var L=S.live,w=L.w,s=sessionsFor(w)[L.i],st=s.steps[U.step],n=s.steps.length,cnt=L.sd[U.step]||0,allDone=true;
+var h='<div class="pl"><div><div class="eyebrow" style="color:var(--brick)">'+esc(s.title)+'</div><div style="font-weight:800">Move '+(U.step+1)+' of '+n+'</div></div><button class="x" type="button" data-act="quit" aria-label="Leave workout">✕</button></div><div class="pbar"><i style="width:'+Math.round((U.step+(cnt>=st.sets?1:cnt/st.sets))/n*100)+'%"></i></div>';
+h+='<div class="stage">'+(st.tag?'<span class="tag">'+esc(st.tag)+'</span>':'')+'<div class="fg">'+fig(st.pose)+'</div></div>';
+h+='<div class="pn"><h2>'+esc(st.name)+'</h2><span class="rx">'+(st.work?'40 s on · 20 s off':st.sets+(st.sets>1?' sets':' set')+' · '+esc(st.rx))+'</span><p class="cue">'+esc(st.cue)+'</p></div>';
+if(st.work){h+='<div class="sets"><button class="btn w" style="margin:0" type="button" data-act="work"'+((T&&T.kind)||cnt>=1?' disabled':'')+'>'+(cnt>=1?'Done':'Start 40 s timer')+'</button></div>'}
+else{h+='<div class="sets">';for(var k=0;k<st.sets;k++)h+='<button type="button" class="setb'+(k<cnt?' on':'')+'" data-act="set" data-k="'+k+'" aria-pressed="'+(k<cnt)+'"><small>Set</small>'+(k<cnt?'✓':(k+1))+'</button>';h+='</div>'}
+var last=U.step===n-1;
+h+='<div class="nav2"><button class="btn out" type="button" data-act="prev"'+(U.step===0?' disabled':'')+'>Back</button><button class="btn'+(cnt>=st.sets?'':' out')+'" type="button" data-act="next">'+(last?'Finish':'Next move')+'</button></div>';
+if(T)h+=restBar()+'<div style="height:120px"></div>';return h}
+function restBar(){return '<div class="rest" id="rest" role="timer"><div><div class="eyebrow">'+(T.kind==='work'?'Go':'Rest')+'</div><div class="tm" id="tleft">'+mmss(T.left)+'</div></div><div class="bt">'+(T.kind==='rest'?'<button type="button" data-act="radd">+15 s</button>':'')+'<button type="button" data-act="rskip">'+(T.kind==='work'?'Stop':'Skip')+'</button></div><div class="rb"><i id="tbar" style="width:'+Math.round(T.left/T.total*100)+'%"></i></div></div>'}
+
+function vFinish(){var w=U.fw,wc=weekCount(w),full=wc[0]===wc[1];
+return '<div class="done-wrap"><div class="pop"><svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#2A1630" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h1>'+(full?'Week '+w+' complete.':'Workout done.')+'</h1><p>Well done, Keerthana. '+(full?(w<52?'Week '+(w+1)+' is unlocked. Rest well, then come back for it.':'That is all 52 weeks. Check your benchmark numbers on the Progress tab.'):(wc[0]+' of '+wc[1]+' sessions this week. '+(wc[1]-wc[0])+' to go.'))+'</p><button class="btn" type="button" data-act="home">'+(full&&w<52?'See week '+(w+1):'Back to week '+w)+'</button></div>'}
+
+function vPlan(){var cw=curWeek(),h='<div class="top"><div><h1>Keerthana\'s year</h1><div class="eyebrow">Weeks unlock as you finish</div></div></div>',ranges=[[1,12],[13,26],[27,39],[40,52]];
+ranges.forEach(function(r,i){h+='<div class="ph">'+PH[i].name+'<small>'+PH[i].wk+'</small></div><div class="pw">';
+for(var w=r[0];w<=r[1];w++){var wc=weekCount(w),dn=wc[0]===wc[1],cur=w===cw,lk=w>cw,tg=(DL[w]?'Deload':BT[w]?'Benchmark':w>=49&&w<=51?'Peak':'');
+h+='<button type="button" class="wk'+(dn?' dn':'')+(cur?' cur':'')+(lk?' lk':'')+'" data-act="week" data-v="'+w+'"'+(lk?' disabled':'')+'><span class="n">'+(dn?'✓':w)+'</span><span><b>Week '+w+'</b><small>'+(tg?tg+' · ':'')+wc[1]+' sessions</small></span><span class="st">'+(dn?'Done':cur?'Current':lk?'Locked':'')+'</span></button>'}
+h+='</div>'});return h}
+
+function vProgress(){var cw=curWeek(),tot=0,wk=0,sets=0;
+for(var w=1;w<=52;w++){var wc=weekCount(w);tot+=wc[0];if(wc[0]===wc[1])wk++}
+var h='<div class="top"><div><h1>Progress</h1><div class="eyebrow">Tracked automatically</div></div></div>';
+h+='<div class="stats"><div class="stat c"><b>'+wk+'<small style="font-size:20px"> / 52</small></b><span>weeks complete</span></div><div class="stat i"><b>'+tot+'</b><span>sessions done</span></div><div class="stat gd"><b>'+(cw>52?52:cw)+'</b><span>current week</span></div><div class="stat"><b>'+Math.round(wk/52*100)+'%</b><span>of the year</span></div></div>';
+h+='<div class="ph" style="margin-top:28px">Phases</div><div class="pb">';
+var cols=['#F28B72','#F5A623','#C84B2F','#2A1630'],rg=[[1,12],[13,26],[27,39],[40,52]];
+rg.forEach(function(r,i){var d=0,t=r[1]-r[0]+1;for(var w=r[0];w<=r[1];w++){var wc=weekCount(w);if(wc[0]===wc[1])d++}h+='<div>'+PH[i].name+' · '+d+'/'+t+' weeks<div class="bar"><i style="width:'+Math.round(d/t*100)+'%;background:'+cols[i]+'"></i></div></div>'});
+h+='</div><div class="ph" style="margin-top:28px">Benchmarks</div><div class="bh">';var any=false;
+[1,13,26,39,52].forEach(function(w){var b=S.bench[w];if(!b)return;any=true;h+='<div><b>Week '+w+'</b>'+BK.map(function(k,i){return b[k]?BL[i]+': '+esc(b[k]):''}).filter(Boolean).join(' · ')+'</div>'});
+if(!any)h+='<div style="color:var(--muted)">Your first benchmark is in Week 1. Numbers you log show up here.</div>';
+h+='</div><div class="ph" style="margin-top:28px">Settings</div><div class="set"><p>Already training? Set the week you are on. Earlier weeks are marked done.</p><div class="row2"><input class="bin" id="jw" type="number" min="1" max="52" inputmode="numeric" placeholder="Week 1–52" aria-label="Week number"><button class="btn" type="button" data-act="jump">'+(U.confirm==='jump'?'Tap to confirm':'Set')+'</button></div></div>';
+h+='<div class="set"><p>Start over from week 1. This clears your progress and benchmark numbers on this device.</p><button class="btn out" type="button" data-act="reset">'+(U.confirm==='reset'?'Tap again to erase everything':'Reset progress')+'</button></div>';
+h+='<p style="margin:20px;font-size:13px;color:var(--muted);font-weight:600">Progress is saved in this browser on this device. General fitness information, not medical advice. If you are pregnant, postpartum or injured, check with a doctor first.</p>';
+return h}
+
+/* ---------- render ---------- */
+function render(){var h;
+if(U.scr==='play')h=vPlay();else if(U.scr==='finish')h=vFinish();else if(U.scr==='session')h=vSession();else h=U.tab==='plan'?vPlan():U.tab==='progress'?vProgress():vToday();
+app.innerHTML=h+(U.scr==='tabs'||U.scr==='session'||U.scr==='finish'?tabbar():'');
+if(U.scr==='tabs'||U.scr==='finish')window.scrollTo(0,0)}
+function go(scr){U.scr=scr;render();window.scrollTo(0,0)}
+
+/* ---------- timer ---------- */
+function stopT(){if(timer){clearInterval(timer);timer=null}T=null}
+function startT(sec,kind,cb){stopT();T={left:sec,total:sec,kind:kind,cb:cb};timer=setInterval(function(){T.left--;var a=document.getElementById('tleft'),b=document.getElementById('tbar');
+if(T.left<=0){var f=T.cb;stopT();try{if(navigator.vibrate)navigator.vibrate(200)}catch(e){}if(f)f();render();return}
+if(a)a.textContent=mmss(T.left);if(b)b.style.width=Math.round(T.left/T.total*100)+'%'},1000)}
+function curStep(){var L=S.live;return sessionsFor(L.w)[L.i].steps[U.step]}
+function advance(){var L=S.live,s=sessionsFor(L.w)[L.i];if(U.step<s.steps.length-1){U.step++;L.step=U.step;save()}}
+
+/* ---------- actions ---------- */
+app.addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(!b||b.disabled)return;var a=b.dataset.act,L=S.live;
+if(a==='tab'){U.tab=b.dataset.v;U.scr='tabs';U.confirm='';U.view=null;try{history.replaceState(null,'','#'+U.tab)}catch(x){}render();window.scrollTo(0,0)}
+else if(a==='week'){var v=+b.dataset.v;U.view=v||null;U.tab='today';U.scr='tabs';render();window.scrollTo(0,0)}
+else if(a==='home'){stopT();U.scr='tabs';U.tab='today';if(U.scr==='finish'){U.view=null}render();window.scrollTo(0,0)}
+else if(a==='open'){U.sess=+b.dataset.i;go('session')}
+else if(a==='start'){var w=U.view||curWeek();
+if(!(L&&L.w===w&&L.i===U.sess))S.live=L={w:w,i:U.sess,step:0,sd:{}};
+U.step=L.step||0;save();stopT();go('play')}
+else if(a==='set'){var k=+b.dataset.k,st=curStep(),c=L.sd[U.step]||0;
+if(k<c){L.sd[U.step]=k;stopT()}else{L.sd[U.step]=k+1;if(k+1<st.sets)startT(st.rest,'rest',null);else stopT()}
+save();render()}
+else if(a==='work'){var st2=curStep();startT(st2.work,'work',function(){L.sd[U.step]=1;save();startT(st2.rest,'rest',function(){if(!st2.last){advance()}render()})});render()}
+else if(a==='radd'){if(T){T.left+=15;T.total+=15;render()}}
+else if(a==='rskip'){var cb=T&&T.kind==='rest'?T.cb:null;stopT();if(cb)cb();render()}
+else if(a==='prev'){stopT();if(U.step>0){U.step--;L.step=U.step;save()}render()}
+else if(a==='next'){stopT();var s=sessionsFor(L.w)[L.i];
+if(U.step<s.steps.length-1){advance();render()}
+else{S.done[L.w+'-'+L.i]=Date.now();U.fw=L.w;S.live=null;save();U.view=null;go('finish')}}
+else if(a==='quit'){stopT();U.scr='tabs';U.tab='today';render()}
+else if(a==='benchsave'){var w2=U.view||curWeek(),o={};document.querySelectorAll('.bench input').forEach(function(i){if(i.value.trim())o[i.dataset.k]=i.value.trim().slice(0,12)});S.bench[w2]=o;S.done[w2+'-'+U.sess]=Date.now();U.fw=w2;save();U.view=null;go('finish')}
+else if(a==='jump'){var el=document.getElementById('jw'),n=Math.round(+el.value);if(!(n>=1&&n<=52)){el.focus();return}
+if(U.confirm!=='jump'){U.confirm='jump';U.jv=n;render();document.getElementById('jw').value=n;return}
+S.done={};for(var w3=1;w3<n;w3++){var c3=sessionsFor(w3).length;for(var i3=0;i3<c3;i3++)S.done[w3+'-'+i3]=Date.now()}
+S.live=null;U.confirm='';U.view=null;save();U.tab='today';render()}
+else if(a==='reset'){if(U.confirm!=='reset'){U.confirm='reset';render();return}S={done:{},bench:{},live:null};U.confirm='';U.view=null;save();U.tab='today';render()}
+});
+document.addEventListener('visibilitychange',function(){if(document.hidden)return;if(T&&timer)render()});
+var hs=(location.hash||'').slice(1);if(hs==='plan'||hs==='progress')U.tab=hs;
+if(S.live&&S.live.w&&S.live.i!=null){U.view=S.live.w}
+render();
+})();
+</script>
+</body>
+</html>
